@@ -12,7 +12,7 @@ defineProps<{
     leads: Paginated<LeadListItem>;
 }>();
 
-const { date, time } = useDateFormat();
+const { date, time, short } = useDateFormat();
 
 const columns: DataTableColumn[] = [
     { key: 'created_at', label: 'Дата', class: 'whitespace-nowrap' },
@@ -57,6 +57,24 @@ const columns: DataTableColumn[] = [
                 class="rounded-control hover:bg-off-bg hover:text-ink flex size-11 items-center justify-center text-[#6B6B7E]"
             >
                 <ChevronRight class="size-[18px]" aria-hidden="true" />
+            </Link>
+        </template>
+
+        <template #mobile="{ row }">
+            <Link
+                :href="route('leads.show', { lead: row.id })"
+                class="hover:bg-surface-soft focus-visible:outline-accent flex items-center gap-3 px-4 py-3.5 focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+                <Avatar :name="row.name" size="md" />
+                <span class="flex min-w-0 flex-1 flex-col gap-1">
+                    <span class="flex items-baseline justify-between gap-3">
+                        <span class="truncate font-medium">{{ row.name || 'Без имени' }}</span>
+                        <span class="shrink-0 text-xs text-[#6B6B7E] tabular-nums">{{ short(row.created_at) }}</span>
+                    </span>
+                    <span class="text-ink-soft truncate text-[13px]">{{ [row.email, row.phone].filter(Boolean).join(' · ') || '—' }}</span>
+                    <SiteChip :domain="row.site.domain" :color="row.site.color" variant="plain" class="text-xs" />
+                </span>
+                <ChevronRight class="size-[18px] shrink-0 text-[#6B6B7E]" aria-hidden="true" />
             </Link>
         </template>
 

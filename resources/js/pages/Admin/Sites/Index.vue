@@ -118,6 +118,36 @@ const example = computed(() => {
                 </div>
             </template>
 
+            <template #mobile="{ row }">
+                <div class="flex flex-col gap-3 px-4 py-4">
+                    <div class="flex items-start gap-3">
+                        <span class="mt-1.5 size-3 shrink-0 rounded-full" :style="{ backgroundColor: row.color }" aria-hidden="true" />
+                        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span class="truncate font-semibold">{{ row.domain }}</span>
+                            <span class="truncate text-[13px] text-[#6B6B7E]">{{ row.name }}</span>
+                        </div>
+                        <Badge :variant="row.is_active ? 'success' : 'off'">{{ row.is_active ? 'Активен' : 'Отключён' }}</Badge>
+                    </div>
+                    <p class="text-muted text-[13px]">
+                        За 30 дней: <span class="text-ink font-semibold tabular-nums">{{ row.leads_30d }}</span> · последняя:
+                        {{ short(row.last_lead_at) }}
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <Button variant="secondary" size="sm" class="h-10" @click="regenerating = row">Новый ключ</Button>
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            class="h-10"
+                            :as="Link"
+                            :href="route('admin.sites.edit', { site: row.id })"
+                            :aria-label="`Изменить ${row.domain}`"
+                        >
+                            Изменить
+                        </Button>
+                    </div>
+                </div>
+            </template>
+
             <template #empty>
                 <EmptyState :icon="Globe" title="Сайтов пока нет" description="Добавьте первый сайт — сразу после этого появится его API-ключ.">
                     <Button :as="Link" :href="route('admin.sites.create')">

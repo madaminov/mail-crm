@@ -22,6 +22,8 @@ defineSlots<
     {
         empty?: () => unknown;
         footer?: () => unknown;
+        /** Карточка строки для узких экранов (< 640px); без слота таблица прокручивается по горизонтали */
+        mobile?: (props: { row: T }) => unknown;
     } & {
         [K in `cell-${string}`]?: (props: { row: T; value: unknown }) => unknown;
     }
@@ -34,7 +36,13 @@ function display(value: unknown): string {
 
 <template>
     <section :class="cn('overflow-hidden rounded-card border border-line bg-surface', props.class)">
-        <div v-if="rows.length" class="overflow-x-auto">
+        <template v-if="rows.length">
+            <ul v-if="$slots.mobile" class="sm:hidden">
+                <li v-for="row in rows" :key="String(row[rowKey])" class="border-line-soft border-t first:border-t-0">
+                    <slot name="mobile" :row="row" />
+                </li>
+            </ul>
+            <div :class="cn('overflow-x-auto', $slots.mobile && 'hidden sm:block')">
             <table class="w-full border-collapse text-sm" :style="{ minWidth }">
                 <thead>
                     <tr class="bg-surface-soft text-left text-xs font-semibold uppercase tracking-[0.04em] text-muted">
@@ -59,6 +67,7 @@ function display(value: unknown): string {
                 </tbody>
             </table>
         </div>
+        </template>
         <slot v-else name="empty" />
         <slot name="footer" />
     </section>
