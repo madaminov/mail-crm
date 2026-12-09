@@ -15,6 +15,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { LEAD_FORMS, plural } from '@/lib/plural';
 import type { SiteFormData } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ChevronLeft } from 'lucide-vue-next';
@@ -40,14 +41,6 @@ const destroy = () =>
         onStart: () => (deleting.value = true),
         onFinish: () => (deleting.value = false),
     });
-
-const plural = (n: number) => {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return 'заявка';
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'заявки';
-    return 'заявок';
-};
 </script>
 
 <template>
@@ -77,7 +70,7 @@ const plural = (n: number) => {
         <Card as="section" class="flex max-w-xl flex-col gap-4 p-6">
             <HeadingSmall
                 title="Удаление сайта"
-                :description="`Вместе с сайтом будут удалены ${site.leads_count} ${plural(site.leads_count)} и доступы пользователей к нему. Чтобы просто перестать принимать заявки, отключите сайт.`"
+                :description="`Вместе с сайтом будут удалены ${site.leads_count} ${plural(site.leads_count, LEAD_FORMS)} и доступы пользователей к нему. Чтобы просто перестать принимать заявки, отключите сайт.`"
             />
             <Dialog>
                 <DialogTrigger as-child>
@@ -87,7 +80,7 @@ const plural = (n: number) => {
                     <DialogHeader>
                         <DialogTitle>Удалить {{ site.domain }}?</DialogTitle>
                         <DialogDescription>
-                            Будут удалены {{ site.leads_count }} {{ plural(site.leads_count) }}. Это действие нельзя отменить.
+                            Будут удалены {{ site.leads_count }} {{ plural(site.leads_count, LEAD_FORMS) }}. Это действие нельзя отменить.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>

@@ -133,3 +133,12 @@ export type UserFormData = {
     role: UserRole;
     site_ids: number[];
 };
+
+export interface DashboardStats {
+    today: number;
+    week: number;
+    month: number;
+    /** Последние 7 дней по местному времени, последний — сегодня */
+    days: { date: string; count: number }[];
+    sites: (SiteOption & { count: number })[];
+}
