@@ -189,3 +189,58 @@ test('счётчик заявок за сегодня в меню учитыва
     $this->actingAs($this->admin)->get('/leads')
         ->assertInertia(fn (Assert $page) => $page->where('leadsToday', 3));
 });
+
+test('карточка заявки сообщает, можно ли её удалить', function () {
+    $lead = Lead::factory()->for($this->wmz)->create();
+
+    $this->actingAs($this->admin)->get("/leads/{$lead->id}")
+        ->assertInertia(fn (Assert $page) => $page->where('lead.can.delete', true));
+
+    $this->actingAs($this->user)->get("/leads/{$lead->id}")
+        ->assertInertia(fn (Assert $page) => $page->where('lead.can.delete', false));
+});
+
+test('администратор удаляет заявку и возвращается в список с теми же фильтрами', function () {
+    $lead = Lead::factory()->for($this->wmz)->create();
+
+    $this->actingAs($this->admin)
+        ->delete("/leads/{$lead->id}", [
+            'q' => 'иван',
+            'site' => $this->wmz->id,
+            'from' => '2026-12-01',
+            'page' => '2',
+            'evil' => 'https://example.com',
+            'to' => ['array'],
+        ])
+        ->assertRedirect(route('leads.index', ['q' => 'иван', 'site' => $this->wmz->id, 'from' => '2026-12-01', 'page' => '2']))
+        ->assertSessionHas('success', "Заявка №{$lead->id} удалена.");
+
+    expect(Lead::find($lead->id))->toBeNull()
+        ->and($this->wmz->fresh())->not->toBeNull();
+});
+
+test('пользователь не может удалить заявку, даже своего сайта', function () {
+    $own = Lead::factory()->for($this->wmz)->create();
+    $other = Lead::factory()->for($this->shop)->create();
+
+    $this->actingAs($this->user)->delete("/leads/{$own->id}")->assertForbidden();
+    $this->actingAs($this->user)->delete("/leads/{$other->id}")->assertForbidden();
+
+    expect(Lead::count())->toBe(2);
+});
+
+test('гость не может удалить заявку', function () {
+    $lead = Lead::factory()->for($this->wmz)->create();
+
+    $this->delete("/leads/{$lead->id}")->assertRedirect('/login');
+
+    expect($lead->fresh())->not->toBeNull();
+});
+
+test('страница за концом списка ведёт на последнюю', function () {
+    Lead::factory()->count(26)->for($this->wmz)->create();
+
+    $this->actingAs($this->admin)
+        ->get('/leads?site='.$this->wmz->id.'&page=5')
+        ->assertRedirect(route('leads.index', ['site' => $this->wmz->id, 'page' => 2]));
+});

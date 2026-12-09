@@ -8,8 +8,18 @@ import { SiteChip } from '@/components/ui/site-chip';
 import { useDateFormat } from '@/composables/useDateFormat';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { LeadDetails } from '@/types';
-import { Head, Link } from '@inertiajs/vue3';
-import { ChevronLeft, Mail, Phone } from 'lucide-vue-next';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ChevronLeft, Mail, Phone, Trash2 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{
@@ -26,6 +36,18 @@ const backHref = ref('/leads');
 onMounted(() => {
     backHref.value = sessionStorage.getItem('leads:index-url') || '/leads';
 });
+
+// После удаления возвращаемся в список с теми же фильтрами и страницей
+const deleting = ref(false);
+function destroy() {
+    const query = Object.fromEntries(new URL(backHref.value, window.location.origin).searchParams);
+
+    router.delete(route('leads.destroy', { lead: props.lead.id }), {
+        data: query,
+        onStart: () => (deleting.value = true),
+        onFinish: () => (deleting.value = false),
+    });
+}
 
 const contacts = computed(() => [
     { label: 'Имя', value: props.lead.name },
@@ -66,7 +88,7 @@ const technical = computed(() => [
                     </div>
                 </div>
             </div>
-            <div v-if="lead.email || telHref" class="flex flex-wrap gap-2">
+            <div v-if="lead.email || telHref || lead.can.delete" class="flex flex-wrap gap-2">
                 <Button v-if="lead.email" as="a" :href="`mailto:${lead.email}`" variant="secondary">
                     <Mail aria-hidden="true" />
                     Написать
@@ -75,6 +97,26 @@ const technical = computed(() => [
                     <Phone aria-hidden="true" />
                     Позвонить
                 </Button>
+                <Dialog v-if="lead.can.delete">
+                    <DialogTrigger as-child>
+                        <Button variant="danger">
+                            <Trash2 aria-hidden="true" />
+                            Удалить
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Удалить заявку №{{ lead.id }}?</DialogTitle>
+                            <DialogDescription>Заявка и её исходные данные будут удалены. Это действие нельзя отменить.</DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <DialogClose as-child>
+                                <Button variant="secondary">Отмена</Button>
+                            </DialogClose>
+                            <Button variant="danger" :disabled="deleting" @click="destroy">Удалить</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </div>
         </Card>
 

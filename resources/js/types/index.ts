@@ -80,6 +80,8 @@ export interface LeadListItem {
 }
 
 export interface LeadDetails extends LeadListItem {
+    /** Права из LeadPolicy */
+    can: { delete: boolean };
     ip: string | null;
     user_agent: string | null;
     payload: Record<string, unknown>;

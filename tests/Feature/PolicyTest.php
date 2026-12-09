@@ -53,9 +53,15 @@ test('LeadPolicy: список доступен всем, создавать и 
     foreach ([$this->user, $this->admin] as $actor) {
         expect($actor->can('viewAny', Lead::class))->toBeTrue()
             ->and($actor->can('create', Lead::class))->toBeFalse()
-            ->and($actor->can('update', $this->ownLead))->toBeFalse()
-            ->and($actor->can('delete', $this->ownLead))->toBeFalse();
+            ->and($actor->can('update', $this->ownLead))->toBeFalse();
     }
+});
+
+test('LeadPolicy: удалять заявки может только администратор', function () {
+    expect($this->admin->can('delete', $this->ownLead))->toBeTrue()
+        ->and($this->admin->can('delete', $this->otherLead))->toBeTrue()
+        ->and($this->user->can('delete', $this->ownLead))->toBeFalse()
+        ->and($this->user->can('delete', $this->otherLead))->toBeFalse();
 });
 
 test('SitePolicy: всё только администратору', function (string $ability, bool $withModel) {

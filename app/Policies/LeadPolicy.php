@@ -44,8 +44,11 @@ class LeadPolicy
         return false;
     }
 
+    /**
+     * Удалять заявки может только администратор.
+     */
     public function delete(User $user, Lead $lead): bool
     {
-        return false;
+        return $user->isAdmin();
     }
 }

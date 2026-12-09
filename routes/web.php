@@ -19,6 +19,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('leads/{lead}', [LeadController::class, 'show'])
         ->can('view', 'lead')
         ->name('leads.show');
+
+    Route::delete('leads/{lead}', [LeadController::class, 'destroy'])
+        ->can('delete', 'lead')
+        ->name('leads.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'admin'])
