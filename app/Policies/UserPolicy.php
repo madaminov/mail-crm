@@ -30,6 +30,14 @@ class UserPolicy
     }
 
     /**
+     * Свою роль менять нельзя: так админ не лишит себя доступа случайно.
+     */
+    public function changeRole(User $user, User $model): bool
+    {
+        return $user->isAdmin() && ! $user->is($model);
+    }
+
+    /**
      * Удалить себя из админки нельзя.
      */
     public function delete(User $user, User $model): bool

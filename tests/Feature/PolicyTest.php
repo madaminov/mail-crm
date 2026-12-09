@@ -84,9 +84,11 @@ test('UserPolicy: всё только администратору', function (s
     ['view', true],
     ['update', true],
     ['delete', true],
+    ['changeRole', true],
 ]);
 
-test('UserPolicy: администратор не может удалить сам себя', function () {
+test('UserPolicy: администратор не может удалить себя и сменить себе роль', function () {
     expect($this->admin->can('delete', $this->admin))->toBeFalse()
+        ->and($this->admin->can('changeRole', $this->admin))->toBeFalse()
         ->and($this->admin->can('update', $this->admin))->toBeTrue();
 });

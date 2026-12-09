@@ -106,3 +106,30 @@ export type SiteFormData = {
     color: string;
     is_active: boolean;
 };
+
+export interface SiteOption extends SiteRef {
+    name: string;
+    is_active: boolean;
+}
+
+export interface UserRow {
+    id: number;
+    name: string;
+    email: string;
+    role: UserRole;
+    role_label: string;
+    site_ids: number[];
+    /** Это текущий администратор */
+    is_self: boolean;
+    /** Права из UserPolicy — интерфейс не проверяет роль сам */
+    can: { delete: boolean; changeRole: boolean };
+}
+
+export type UserFormData = {
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+    role: UserRole;
+    site_ids: number[];
+};

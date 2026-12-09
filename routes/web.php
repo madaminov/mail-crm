@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\SiteController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\LeadController;
 use App\Models\Lead;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,7 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::resource('sites', SiteController::class)->except('show');
         Route::post('sites/{site}/regenerate-key', [SiteController::class, 'regenerateKey'])
             ->name('sites.regenerate-key');
+        Route::resource('users', UserController::class)->except('show');
     });
 
 require __DIR__.'/settings.php';

@@ -6,12 +6,15 @@ const props = defineProps<{
     options: { value: T; label: string }[];
     /** Подпись группы для экранных дикторов */
     label: string;
+    disabled?: boolean;
     class?: HTMLAttributes['class'];
 }>();
 
 const model = defineModel<T>({ required: true });
 
 function onKeydown(event: KeyboardEvent, index: number) {
+    if (props.disabled) return;
+
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
 
     if (!step) return;
@@ -25,7 +28,8 @@ function onKeydown(event: KeyboardEvent, index: number) {
 </script>
 
 <template>
-    <div role="radiogroup" :aria-label="label" :class="cn('inline-flex rounded-control border border-line bg-canvas p-1', props.class)">
+    <div role="radiogroup" :aria-label="label"
+        :aria-disabled="disabled || undefined" :class="cn('inline-flex rounded-control border border-line bg-canvas p-1', props.class)">
         <button
             v-for="(option, index) in options"
             :key="option.value"
@@ -33,13 +37,14 @@ function onKeydown(event: KeyboardEvent, index: number) {
             role="radio"
             :aria-checked="model === option.value"
             :tabindex="model === option.value ? 0 : -1"
+            :disabled="disabled"
             :class="
                 cn(
-                    'h-9 flex-1 cursor-pointer rounded-[6px] px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
-                    model === option.value ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(22,22,31,0.08)]' : 'text-muted hover:text-ink',
+                    'h-9 flex-1 cursor-pointer rounded-[6px] px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed',
+                    model === option.value ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(22,22,31,0.08)]' : 'text-muted enabled:hover:text-ink',
                 )
             "
-            @click="model = option.value"
+            @click="!disabled && (model = option.value)"
             @keydown="onKeydown($event, index)"
         >
             {{ option.label }}
