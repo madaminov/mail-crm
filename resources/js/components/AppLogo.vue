@@ -1,18 +1,14 @@
 <script setup lang="ts">
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { Mail } from 'lucide-vue-next';
 
-interface Props {
-    class?: string;
-}
-
-defineProps<Props>();
+withDefaults(defineProps<{ size?: 'md' | 'lg' }>(), { size: 'md' });
 </script>
 
 <template>
-    <div class="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-        <AppLogoIcon class="size-5 fill-current text-white dark:text-black" />
-    </div>
-    <div class="ml-1 grid flex-1 text-left text-sm">
-        <span class="mb-0.5 truncate font-semibold leading-none">Laravel Starter Kit</span>
-    </div>
+    <span class="flex items-center gap-2.5 text-white">
+        <span :class="['rounded-control bg-accent flex items-center justify-center', size === 'lg' ? 'size-9' : 'size-8']">
+            <Mail :class="size === 'lg' ? 'size-5' : 'size-[18px]'" aria-hidden="true" />
+        </span>
+        <span :class="['font-display font-semibold tracking-[-0.01em]', size === 'lg' ? 'text-xl' : 'text-lg']">Mail CRM</span>
+    </span>
 </template>

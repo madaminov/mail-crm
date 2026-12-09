@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { cn } from '@/lib/utils';
 import { useVModel } from '@vueuse/core';
-import type { HTMLAttributes } from 'vue';
+import { ref, type HTMLAttributes } from 'vue';
 
 const props = defineProps<{
     defaultValue?: string | number;
-    modelValue?: string | number;
+    modelValue?: string | number | null;
+    invalid?: boolean;
     class?: HTMLAttributes['class'];
 }>();
 
@@ -17,14 +18,22 @@ const modelValue = useVModel(props, 'modelValue', emits, {
     passive: true,
     defaultValue: props.defaultValue,
 });
+
+const input = ref<HTMLInputElement | null>(null);
+
+defineExpose({
+    focus: () => input.value?.focus(),
+});
 </script>
 
 <template>
     <input
+        ref="input"
         v-model="modelValue"
+        :aria-invalid="invalid || undefined"
         :class="
             cn(
-                'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+                'block h-11 w-full rounded-control border border-field bg-surface px-3.5 text-sm text-ink transition-colors placeholder:text-muted/80 read-only:bg-surface-soft focus-visible:border-accent focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger',
                 props.class,
             )
         "

@@ -1,24 +1,19 @@
 <script setup lang="ts">
+import { getInitials } from '@/composables/useInitials';
 import { cn } from '@/lib/utils';
-import { AvatarRoot } from 'radix-vue';
-import type { HTMLAttributes } from 'vue';
+import { computed, type HTMLAttributes } from 'vue';
 import { avatarVariant, type AvatarVariants } from '.';
 
-const props = withDefaults(
-    defineProps<{
-        class?: HTMLAttributes['class'];
-        size?: AvatarVariants['size'];
-        shape?: AvatarVariants['shape'];
-    }>(),
-    {
-        size: 'sm',
-        shape: 'circle',
-    },
-);
+const props = defineProps<{
+    name?: string | null;
+    size?: AvatarVariants['size'];
+    tone?: AvatarVariants['tone'];
+    class?: HTMLAttributes['class'];
+}>();
+
+const initials = computed(() => getInitials(props.name ?? '') || '—');
 </script>
 
 <template>
-    <AvatarRoot :class="cn(avatarVariant({ size, shape }), props.class)">
-        <slot />
-    </AvatarRoot>
+    <span :class="cn(avatarVariant({ size, tone }), props.class)" aria-hidden="true">{{ initials }}</span>
 </template>

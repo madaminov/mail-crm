@@ -13,10 +13,7 @@ const delegatedProps = computed(() => {
 </script>
 
 <template>
-    <Label
-        v-bind="delegatedProps"
-        :class="cn('text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70', props.class)"
-    >
+    <Label v-bind="delegatedProps" :class="cn('text-[13px] font-semibold text-ink-soft peer-disabled:cursor-not-allowed peer-disabled:opacity-70', props.class)">
         <slot />
     </Label>
 </template>
