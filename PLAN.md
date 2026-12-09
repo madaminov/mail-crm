@@ -208,30 +208,30 @@
 ## 7. Этапы работы
 
 ### Этап 0. Окружение
-- [ ] Проверить версии: `php -v` (8.2.x), `composer -V`, `node -v` (20+), `npm -v`
-- [ ] Проверить расширения PHP: `php -m` — нужны `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl` (в `php.ini` раскомментировать при необходимости)
-- [ ] Рекомендованные расширения VS Code: Laravel (официальное), PHP Intelephense, Vue - Official, Tailwind CSS IntelliSense, ESLint, Prettier
-- [ ] Создать `.vscode/extensions.json` с этими рекомендациями
+- [x] Проверить версии: `php -v` (8.2.x), `composer -V`, `node -v` (20+), `npm -v`
+- [x] Проверить расширения PHP: `php -m` — нужны `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl` (в `php.ini` раскомментировать при необходимости)
+- [x] Рекомендованные расширения VS Code: Laravel (официальное), PHP Intelephense, Vue - Official, Tailwind CSS IntelliSense, ESLint, Prettier
+- [x] Создать `.vscode/extensions.json` с этими рекомендациями
 
 **Готово, когда:** все команды отвечают нужными версиями.
 
 ### Этап 1. Создание проекта
-- [ ] Создать проект из стартер-кита Vue (Inertia + Vue + TS + Tailwind) через Composer,
+- [x] Создать проект из стартер-кита Vue (Inertia + Vue + TS + Tailwind) через Composer,
       а не через `laravel new` (установщик может взять Laravel 13 и упасть на PHP 8.2):
       `composer create-project laravel/vue-starter-kit mail-crm`
       Composer сам выберет последнюю версию, совместимую с PHP 8.2.
-- [ ] Убедиться: `php artisan --version` показывает **Laravel 12.x**
-- [ ] Если стартер-кит не ставится на PHP 8.2 — запасной путь:
+- [x] Убедиться: `php artisan --version` показывает **Laravel 12.x**
+- [x] ~~Если стартер-кит не ставится на PHP 8.2 — запасной путь:
       `composer create-project "laravel/laravel:^12.0" mail-crm`, затем вручную
       `composer require inertiajs/inertia-laravel` + `npm i @inertiajs/vue3 vue @vitejs/plugin-vue tailwindcss @tailwindcss/vite`
-      и авторизацию на базе Laravel Breeze/Fortify. Перед этим спросить меня.
-- [ ] В `composer.json` зафиксировать `"php": "^8.2"` и `"config": { "platform": { "php": "8.2.12" } }`,
+      и авторизацию на базе Laravel Breeze/Fortify. Перед этим спросить меня.~~ Не понадобилось: стоит kit v1.0.2 (Laravel 12.76); Tailwind поднят до v4, тесты переведены на Pest 3.
+- [x] В `composer.json` зафиксировать `"php": "^8.2"` и `"config": { "platform": { "php": "8.2.12" } }`,
       чтобы `composer update` никогда не тянул пакеты под PHP 8.3+
-- [ ] Тесты **Pest**, БД **SQLite**
-- [ ] Проверить `.env`: `APP_NAME="Mail CRM"`, `DB_CONNECTION=sqlite`, `APP_LOCALE=ru`
-- [ ] `php artisan migrate`
-- [ ] `composer run dev` — приложение открывается, вход и выход работают
-- [ ] `git init`, первый коммит
+- [x] Тесты **Pest**, БД **SQLite**
+- [x] Проверить `.env`: `APP_NAME="Mail CRM"`, `DB_CONNECTION=sqlite`, `APP_LOCALE=ru`
+- [x] `php artisan migrate`
+- [x] `composer run dev` — приложение открывается, вход и выход работают
+- [x] `git init`, первый коммит
 
 **Готово, когда:** стартовая страница и логин работают, `php artisan test` зелёный.
 
