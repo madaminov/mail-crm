@@ -245,14 +245,14 @@
 **Готово, когда:** вход и пустая страница с меню выглядят как в макетах на десктопе и на ширине 390px.
 
 ### Этап 2. Роли
-- [ ] Enum `App\Enums\UserRole` (`Admin`, `User`) с методом `label()`
-- [ ] Миграция: поле `role` в `users`, каст в модели
-- [ ] Методы `User::isAdmin()`
-- [ ] Middleware `EnsureUserIsAdmin` (алиас `admin`)
-- [ ] Отключить публичную регистрацию (убрать роуты и ссылки во Vue)
-- [ ] Сидер `AdminUserSeeder`: админ из `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`)
-- [ ] Передать `role` в Inertia shared props
-- [ ] Тесты: обычный пользователь получает 403 на `/admin/*`, регистрация недоступна
+- [x] Enum `App\Enums\UserRole` (`Admin`, `User`) с методом `label()`
+- [x] Миграция: поле `role` в `users`, каст в модели
+- [x] Методы `User::isAdmin()`
+- [x] Middleware `EnsureUserIsAdmin` (алиас `admin`)
+- [x] Отключить публичную регистрацию (убрать роуты и ссылки во Vue)
+- [x] Сидер `AdminUserSeeder`: админ из `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`)
+- [x] Передать `role` в Inertia shared props
+- [x] Тесты: обычный пользователь получает 403 на `/admin/*`, регистрация недоступна
 
 ### Этап 3. Сайты и заявки (модели)
 - [ ] Модели + миграции + фабрики: `Site`, `Lead`, pivot `site_user`

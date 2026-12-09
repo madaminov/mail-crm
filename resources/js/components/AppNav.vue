@@ -19,7 +19,6 @@ const user = computed(() => page.props.auth.user);
 
 // Роль приходит из HandleInertiaRequests (auth.user.role); доступ к данным проверяется на бэкенде
 const isAdmin = computed(() => user.value.role === 'admin');
-const roleLabel = computed(() => (isAdmin.value ? 'Администратор' : 'Пользователь'));
 
 const workLinks = computed<NavLink[]>(() => [
     { title: 'Дашборд', href: '/dashboard', icon: LayoutGrid },
@@ -105,7 +104,7 @@ const linkClass = (href: string) =>
                         <Avatar :name="user.name" size="md" tone="nav" />
                         <span class="flex min-w-0 flex-col gap-0.5">
                             <span class="truncate text-sm font-semibold text-white">{{ user.name }}</span>
-                            <span class="text-xs text-[#A9A9C0]">{{ roleLabel }}</span>
+                            <span class="text-xs text-[#A9A9C0]">{{ user.role_label }}</span>
                         </span>
                     </Link>
                     <Link
