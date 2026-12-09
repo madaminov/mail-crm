@@ -43,4 +43,12 @@ class DisplayTime
     {
         return self::now()->startOfDay()->utc();
     }
+
+    /**
+     * Начало периода «последние N дней, включая сегодня» по местному времени, в UTC.
+     */
+    public static function startOfLastDays(int $days): CarbonImmutable
+    {
+        return self::now()->startOfDay()->subDays($days - 1)->utc();
+    }
 }

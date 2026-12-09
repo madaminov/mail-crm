@@ -36,5 +36,19 @@ export function useDateFormat() {
         return 'только что';
     };
 
-    return { date, time, dateTime, relative };
+    // «сегодня, 12:41», «вчера, 09:10» или «14.10.2026»
+    const short = (iso?: string | null) => {
+        if (!iso) return '—';
+
+        const day = date(iso);
+        const today = date(new Date().toISOString());
+        const yesterday = date(new Date(Date.now() - 86400000).toISOString());
+
+        if (day === today) return `сегодня, ${time(iso)}`;
+        if (day === yesterday) return `вчера, ${time(iso)}`;
+
+        return day;
+    };
+
+    return { date, time, dateTime, relative, short };
 }

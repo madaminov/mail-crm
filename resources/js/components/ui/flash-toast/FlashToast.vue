@@ -34,10 +34,10 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-    <div aria-live="polite" class="pointer-events-none fixed inset-x-4 top-4 z-50 flex justify-end nav:inset-x-auto nav:right-6 nav:top-6">
+    <div aria-live="polite" class="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-end nav:inset-x-auto nav:bottom-6 nav:right-6">
         <Transition
             enter-active-class="transition duration-200 ease-out"
-            enter-from-class="-translate-y-2 opacity-0"
+            enter-from-class="translate-y-2 opacity-0"
             leave-active-class="transition duration-150 ease-in"
             leave-to-class="opacity-0"
         >

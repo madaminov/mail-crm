@@ -51,6 +51,8 @@ class HandleInertiaRequests extends Middleware
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
+                // Открытый API-ключ — только в ответе сразу после выпуска (flash живёт один запрос)
+                'apiKey' => $request->session()->get('apiKey'),
             ],
         ];
     }

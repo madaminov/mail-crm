@@ -16,6 +16,8 @@ export interface Auth {
 export interface Flash {
     success?: string | null;
     error?: string | null;
+    /** Открытый API-ключ — приходит один раз после создания сайта или перевыпуска */
+    apiKey?: { domain: string; key: string } | null;
 }
 
 export interface SharedData {
@@ -89,3 +91,18 @@ export interface LeadFilters {
     from: string | null;
     to: string | null;
 }
+
+export interface SiteRow extends SiteRef {
+    name: string;
+    is_active: boolean;
+    leads_30d: number;
+    last_lead_at: string | null;
+}
+
+// type, а не interface: useForm требует индексируемый тип
+export type SiteFormData = {
+    name: string;
+    domain: string;
+    color: string;
+    is_active: boolean;
+};

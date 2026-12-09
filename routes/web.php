@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SiteController;
 use App\Http\Controllers\LeadController;
 use App\Models\Lead;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->can('view', 'lead')
         ->name('leads.show');
 });
+
+Route::middleware(['auth', 'verified', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('sites', SiteController::class)->except('show');
+        Route::post('sites/{site}/regenerate-key', [SiteController::class, 'regenerateKey'])
+            ->name('sites.regenerate-key');
+    });
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
