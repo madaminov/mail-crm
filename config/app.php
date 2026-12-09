@@ -67,6 +67,10 @@ return [
 
     'timezone' => 'UTC',
 
+    // Часовой пояс, в котором показываются даты и считаются «сегодня» и периоды.
+    // В базе время хранится в UTC.
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Europe/Moscow'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

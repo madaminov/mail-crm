@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Lead;
+use App\Support\DisplayTime;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +43,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => fn () => $this->sharedUser($request),
             ],
+            'timezone' => DisplayTime::timezone(),
+            // Счётчик заявок за сегодня в меню (с учётом доступа)
+            'leadsToday' => fn () => $request->user()
+                ? Lead::query()->visibleTo($request->user())->where('created_at', '>=', DisplayTime::startOfToday())->count()
+                : null,
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

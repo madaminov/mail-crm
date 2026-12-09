@@ -24,6 +24,8 @@ export interface SharedData {
     flash?: Flash;
     /** Количество заявок за сегодня — для счётчика в меню */
     leadsToday?: number | null;
+    /** Часовой пояс отображения дат, например Europe/Moscow */
+    timezone: string;
     ziggy: {
         location: string;
         url: string;
@@ -58,3 +60,32 @@ export interface BreadcrumbItem {
 }
 
 export type BreadcrumbItemType = BreadcrumbItem;
+
+export interface SiteRef {
+    id: number;
+    domain: string;
+    color: string;
+    name?: string;
+}
+
+export interface LeadListItem {
+    id: number;
+    created_at: string;
+    name: string | null;
+    email: string | null;
+    phone: string | null;
+    site: SiteRef;
+}
+
+export interface LeadDetails extends LeadListItem {
+    ip: string | null;
+    user_agent: string | null;
+    payload: Record<string, unknown>;
+}
+
+export interface LeadFilters {
+    q: string | null;
+    site: number | null;
+    from: string | null;
+    to: string | null;
+}

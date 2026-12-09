@@ -14,6 +14,8 @@ const props = defineProps<{
     class?: HTMLAttributes['class'];
 }>();
 
+defineOptions({ inheritAttrs: false });
+
 const emits = defineEmits<{
     (e: 'update:modelValue', payload: string | number | null): void;
 }>();
@@ -24,6 +26,7 @@ const value = useVModel(props, 'modelValue', emits, { passive: true });
 <template>
     <div :class="cn('relative', props.class)">
         <select
+            v-bind="$attrs"
             v-model="value"
             :aria-invalid="invalid || undefined"
             class="block h-11 w-full cursor-pointer appearance-none rounded-control border border-field bg-surface pl-3.5 pr-10 text-sm text-ink transition-colors focus-visible:border-accent focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger"

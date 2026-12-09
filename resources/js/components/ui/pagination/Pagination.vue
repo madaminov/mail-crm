@@ -38,13 +38,15 @@ const box = 'flex h-11 min-w-11 items-center justify-center rounded-control px-2
             </component>
 
             <template v-for="(link, index) in pages" :key="index">
-                <span v-if="!link.url" :class="cn(box, 'min-w-8')" aria-hidden="true">…</span>
+                <span v-if="!link.url" :class="cn(box, 'hidden min-w-8 sm:flex')" aria-hidden="true">…</span>
                 <Link
                     v-else
                     :href="link.url"
                     preserve-scroll
                     :aria-current="link.active ? 'page' : undefined"
-                    :class="cn(box, link.active ? 'bg-accent font-semibold text-white' : 'border border-line text-ink hover:bg-surface-soft')"
+                    :class="
+                        cn(box, link.active ? 'bg-accent font-semibold text-white' : 'hidden border border-line text-ink hover:bg-surface-soft sm:flex')
+                    "
                 >
                     {{ link.label }}
                 </Link>
