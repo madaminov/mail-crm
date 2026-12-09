@@ -263,13 +263,13 @@
 - [x] Unit-тесты: нормализация домена, `scopeVisibleTo`
 
 ### Этап 4. API приёма заявок
-- [ ] `php artisan install:api` (если `routes/api.php` ещё нет)
-- [ ] `StoreLeadRequest`, `Api\LeadController@store`
-- [ ] Middleware/логика проверки `X-Api-Key`
-- [ ] Rate limiter `leads`
-- [ ] CORS-конфиг для `api/*`
-- [ ] Feature-тесты: успешный приём (201), неверный ключ (401), отключённый сайт (401), невалидный email (422), нет email и phone (422), лишние поля сохраняются в `payload`, лимит (429)
-- [ ] Пример запроса `curl` в README
+- [x] `php artisan install:api` (если `routes/api.php` ещё нет)
+- [x] `StoreLeadRequest`, `Api\LeadController@store`
+- [x] Middleware/логика проверки `X-Api-Key`
+- [x] Rate limiter `leads`
+- [x] CORS-конфиг для `api/*`
+- [x] Feature-тесты: успешный приём (201), неверный ключ (401), отключённый сайт (401), невалидный email (422), нет email и phone (422), лишние поля сохраняются в `payload`, лимит (429)
+- [x] Пример запроса `curl` в README
 
 ### Этап 5. Policies
 - [ ] `LeadPolicy` (`viewAny`, `view` — админ или есть доступ к сайту заявки)
