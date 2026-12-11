@@ -7,7 +7,7 @@ defineProps<{
 }>();
 
 const sample = [
-    { name: 'Иван Иванов', site: 'wmz.ru', color: '#8B87FF', offset: '' },
+    { name: 'Иван Иванов', site: 'site-pro.ru', color: '#8B87FF', offset: '' },
     { name: 'Анна Смирнова', site: 'shop-example.ru', color: '#2DD4BF', offset: 'ml-6' },
     { name: 'Дмитрий Козлов', site: 'landing-pro.ru', color: '#FB923C', offset: 'ml-12' },
 ];

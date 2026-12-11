@@ -7,6 +7,7 @@ import { CopyButton } from '@/components/ui/copy-button';
 import { SiteChip } from '@/components/ui/site-chip';
 import { useDateFormat } from '@/composables/useDateFormat';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { flattenPayload } from '@/lib/flattenPayload';
 import type { LeadDetails } from '@/types';
 import {
     Dialog,
@@ -30,6 +31,7 @@ const { dateTime } = useDateFormat();
 
 const title = computed(() => props.lead.name || props.lead.email || props.lead.phone || `Заявка №${props.lead.id}`);
 const telHref = computed(() => (props.lead.phone ? 'tel:' + props.lead.phone.replace(/[^\d+]/g, '') : null));
+const payloadFields = computed(() => flattenPayload(props.lead.payload));
 const payloadText = computed(() => JSON.stringify(props.lead.payload, null, 2));
 
 const backHref = ref('/leads');
@@ -151,18 +153,30 @@ const technical = computed(() => [
                 </Card>
             </div>
 
-            <section class="rounded-card bg-nav min-w-0 overflow-hidden" aria-labelledby="json-title">
-                <div class="border-nav-active flex items-center justify-between gap-3 border-b py-2 pr-2 pl-5">
-                    <h2 id="json-title" class="text-sm font-semibold text-white">Исходные данные (JSON)</h2>
-                    <CopyButton
-                        :text="payloadText"
-                        label="Копировать"
-                        variant="ghost"
-                        class="bg-nav-card hover:bg-nav-active text-[#D4D4E2] hover:text-white"
-                    />
-                </div>
-                <JsonView :value="lead.payload" />
-            </section>
+            <div class="flex min-w-0 flex-col gap-6">
+                <Card as="section" class="px-6 py-2" aria-labelledby="fields-title">
+                    <h2 id="fields-title" class="mt-4 mb-2 text-[15px] font-semibold">Все поля</h2>
+                    <dl class="grid grid-cols-[minmax(0,140px)_1fr] text-sm sm:grid-cols-[minmax(0,200px)_1fr]">
+                        <template v-for="field in payloadFields" :key="field.key">
+                            <dt class="border-line-soft text-muted border-t py-3.5 pr-3 break-all">{{ field.key }}</dt>
+                            <dd class="border-line-soft min-w-0 border-t py-3.5 font-medium break-words whitespace-pre-line">{{ field.value }}</dd>
+                        </template>
+                    </dl>
+                </Card>
+
+                <section class="rounded-card bg-nav min-w-0 overflow-hidden" aria-labelledby="json-title">
+                    <div class="border-nav-active flex items-center justify-between gap-3 border-b py-2 pr-2 pl-5">
+                        <h2 id="json-title" class="text-sm font-semibold text-white">Исходные данные (JSON)</h2>
+                        <CopyButton
+                            :text="payloadText"
+                            label="Копировать"
+                            variant="ghost"
+                            class="bg-nav-card hover:bg-nav-active text-[#D4D4E2] hover:text-white"
+                        />
+                    </div>
+                    <JsonView :value="lead.payload" />
+                </section>
+            </div>
         </div>
     </AppLayout>
 </template>

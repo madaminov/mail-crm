@@ -57,7 +57,7 @@ function regenerate() {
 }
 
 const example = computed(() => {
-    const domain = props.sites[0]?.domain ?? 'wmz.ru';
+    const domain = props.sites[0]?.domain ?? 'site-pro.ru';
 
     return `curl -X POST ${props.apiUrl} \\
   -H "Content-Type: application/json" \\

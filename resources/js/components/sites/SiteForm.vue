@@ -35,7 +35,7 @@ const colorNames: Record<string, string> = {
             <Input
                 id="site-domain"
                 v-model="form.domain"
-                placeholder="wmz.ru"
+                placeholder="site-pro.ru"
                 autocomplete="off"
                 spellcheck="false"
                 :invalid="!!form.errors.domain"

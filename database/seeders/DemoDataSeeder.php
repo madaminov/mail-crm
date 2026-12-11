@@ -23,7 +23,7 @@ class DemoDataSeeder extends Seeder
         }
 
         $sites = collect([
-            ['name' => 'WMZ', 'domain' => 'wmz.ru', 'color' => '#4F46E5', 'leads' => 45],
+            ['name' => 'Сайт-pro', 'domain' => 'site-pro.ru', 'color' => '#4F46E5', 'leads' => 45],
             ['name' => 'Интернет-магазин', 'domain' => 'shop-example.ru', 'color' => '#0F766E', 'leads' => 35],
             ['name' => 'Лендинг Pro', 'domain' => 'landing-pro.ru', 'color' => '#C2410C', 'leads' => 20],
         ])->map(function (array $data) use ($keys) {
