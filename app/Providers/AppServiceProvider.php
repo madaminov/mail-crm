@@ -7,6 +7,7 @@ use App\Support\DomainNormalizer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // На хостинге HTTPS часто снимает прокси до PHP, и ссылки на CSS/JS выходят с http://.
+        // Схему берём из APP_URL, а не из X-Forwarded-*: доверие прокси позволило бы подделывать IP в лимитах.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         // API приёма заявок: 60 запросов в минуту на пару «сайт + IP»
         RateLimiter::for('leads', function (Request $request) {
             $site = $request->input('site');
