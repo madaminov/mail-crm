@@ -49,10 +49,10 @@ test('отклоняет неверный и пустой ключ', function (?
 })->with(['неверный' => 'wrong-key', 'пустой' => '', 'null' => null]);
 
 test('домен сайта нормализуется при сохранении и находится в любом написании', function () {
-    $site = Site::factory()->create(['domain' => 'https://www.WMZ.ru/']);
+    $site = Site::factory()->create(['domain' => 'https://www.Site-Pro.ru/']);
 
-    expect($site->domain)->toBe('wmz.ru')
-        ->and(Site::findByDomain('http://www.wmz.ru/form')?->is($site))->toBeTrue()
+    expect($site->domain)->toBe('site-pro.ru')
+        ->and(Site::findByDomain('http://www.site-pro.ru/form')?->is($site))->toBeTrue()
         ->and(Site::findByDomain('other.ru'))->toBeNull()
         ->and(Site::findByDomain(''))->toBeNull();
 });

@@ -6,7 +6,7 @@ namespace App\Support;
  * Приводит домен сайта к единому виду: нижний регистр, без протокола,
  * без `www.`, без пути, порта и завершающей точки.
  *
- * «https://www.WMZ.ru/form?x=1» → «wmz.ru»
+ * «https://www.Site-Pro.ru/form?x=1» → «site-pro.ru»
  */
 class DomainNormalizer
 {

@@ -4,10 +4,10 @@ use App\Models\Lead;
 use App\Models\Site;
 use Illuminate\Support\Facades\RateLimiter;
 
-const API_KEY = 'secret-key-for-wmz-ru-0000000000000000000';
+const API_KEY = 'secret-key-for-site-pro-ru-0000000000000';
 
 beforeEach(function () {
-    $this->site = Site::factory()->withApiKey(API_KEY)->create(['domain' => 'wmz.ru']);
+    $this->site = Site::factory()->withApiKey(API_KEY)->create(['domain' => 'site-pro.ru']);
 });
 
 function lead(array $overrides = []): array
@@ -16,7 +16,7 @@ function lead(array $overrides = []): array
         'name' => 'Иван Иванов',
         'email' => 'test@mail.ru',
         'phone' => '+7946664224',
-        'site' => 'wmz.ru',
+        'site' => 'site-pro.ru',
     ], $overrides);
 }
 
@@ -44,7 +44,7 @@ test('принимает заявку и отвечает 201', function () {
 });
 
 test('находит сайт по домену в любом написании', function () {
-    sendLead(lead(['site' => 'https://www.WMZ.ru/contacts']))->assertCreated();
+    sendLead(lead(['site' => 'https://www.Site-Pro.ru/contacts']))->assertCreated();
 
     expect(Lead::sole()->site_id)->toBe($this->site->id);
 });
@@ -60,9 +60,9 @@ test('лишние поля сохраняются в payload', function () {
 test('достаточно одного телефона или одного email', function (array $body) {
     sendLead($body)->assertCreated();
 })->with([
-    'только телефон' => [['site' => 'wmz.ru', 'phone' => '+79001112233']],
-    'только email' => [['site' => 'wmz.ru', 'email' => 'a@b.ru']],
-    'телефон числом' => [['site' => 'wmz.ru', 'phone' => 79001112233]],
+    'только телефон' => [['site' => 'site-pro.ru', 'phone' => '+79001112233']],
+    'только email' => [['site' => 'site-pro.ru', 'email' => 'a@b.ru']],
+    'телефон числом' => [['site' => 'site-pro.ru', 'phone' => 79001112233]],
 ]);
 
 test('неверный ключ — 401', function () {
@@ -111,7 +111,7 @@ test('невалидный email — 422', function () {
 });
 
 test('нет ни email, ни телефона — 422', function () {
-    sendLead(['site' => 'wmz.ru', 'name' => 'Иван'])
+    sendLead(['site' => 'site-pro.ru', 'name' => 'Иван'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['email' => 'Укажите email или телефон.']);
 });
@@ -126,7 +126,7 @@ test('отвечает JSON даже без заголовка Accept', function
     $this->call('POST', '/api/leads', [], [], [], [
         'CONTENT_TYPE' => 'application/json',
         'HTTP_X_API_KEY' => API_KEY,
-    ], json_encode(['site' => 'wmz.ru', 'email' => 'bad']))
+    ], json_encode(['site' => 'site-pro.ru', 'email' => 'bad']))
         ->assertUnprocessable()
         ->assertJsonValidationErrors('email');
 });
@@ -156,7 +156,7 @@ test('лимит работает и при переборе ключей', func
 
 test('CORS: preflight из браузера разрешён', function () {
     $this->call('OPTIONS', '/api/leads', server: [
-        'HTTP_ORIGIN' => 'https://wmz.ru',
+        'HTTP_ORIGIN' => 'https://site-pro.ru',
         'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
         'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'content-type,x-api-key',
     ])

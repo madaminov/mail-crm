@@ -55,7 +55,7 @@ php artisan migrate --seed
 ```
 
 `--seed` создаёт администратора из `.env`, а вне `APP_ENV=production` — ещё и демо-данные:
-сайты `wmz.ru`, `shop-example.ru`, `landing-pro.ru` с заявками и пользователей
+сайты `site-pro.ru`, `shop-example.ru`, `landing-pro.ru` с заявками и пользователей
 `elena@example.com` и `dmitry@example.com` (пароль `password`).
 API-ключи демо-сайтов печатаются в консоли один раз — сохраните их, если хотите
 отправлять тестовые заявки, или перевыпустите ключ в разделе «Сайты».
@@ -88,7 +88,7 @@ composer run dev
 
 ## Подключение сайта
 
-1. **Сайты → Добавить сайт**: домен (`wmz.ru`; `https://www.` и путь уберутся сами), название, цвет.
+1. **Сайты → Добавить сайт**: домен (`site-pro.ru`; `https://www.` и путь уберутся сами), название, цвет.
 2. После сохранения появится API-ключ. Скопируйте его — повторно его не показать,
    только перевыпустить (старый ключ сразу перестанет работать).
 3. На сервере сайта отправляйте заявки на `POST /api/leads` с ключом в заголовке `X-Api-Key`
@@ -113,7 +113,7 @@ composer run dev
 
 | Поле | Правила |
 |---|---|
-| `site` | обязательно; домен сайта (`wmz.ru`, `https://www.wmz.ru` — тоже подойдёт) |
+| `site` | обязательно; домен сайта (`site-pro.ru`, `https://www.site-pro.ru` — тоже подойдёт) |
 | `name` | необязательно, до 255 символов |
 | `email` | необязательно, корректный email |
 | `phone` | необязательно, до 32 символов |
@@ -122,7 +122,7 @@ composer run dev
 curl -X POST https://crm.example.ru/api/leads \
   -H "Content-Type: application/json" \
   -H "X-Api-Key: ВАШ_КЛЮЧ" \
-  -d '{"name":"Иван Иванов","email":"test@mail.ru","phone":"+7946664224","site":"wmz.ru"}'
+  -d '{"name":"Иван Иванов","email":"test@mail.ru","phone":"+7946664224","site":"site-pro.ru"}'
 ```
 
 Ответы:
@@ -152,7 +152,7 @@ $response = file_get_contents('https://crm.example.ru/api/leads', false, stream_
         'method' => 'POST',
         'header' => "Content-Type: application/json\r\nX-Api-Key: " . getenv('MAIL_CRM_KEY'),
         'content' => json_encode([
-            'site' => 'wmz.ru',
+            'site' => 'site-pro.ru',
             'name' => $_POST['name'] ?? null,
             'email' => $_POST['email'] ?? null,
             'phone' => $_POST['phone'] ?? null,

@@ -119,7 +119,7 @@ class Site extends Model
     }
 
     /**
-     * Найти сайт по домену в любом написании («https://www.WMZ.ru» → «wmz.ru»).
+     * Найти сайт по домену в любом написании («https://www.Site-Pro.ru» → «site-pro.ru»).
      */
     public static function findByDomain(?string $domain): ?self
     {

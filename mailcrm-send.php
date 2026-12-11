@@ -33,7 +33,7 @@ if (! defined('MAILCRM_URL')) {
     define('MAILCRM_URL', 'https://crm.example.ru/api/leads');  // адрес API вашей CRM
 }
 if (! defined('MAILCRM_SITE')) {
-    define('MAILCRM_SITE', 'wmz.ru');                           // домен, как он добавлен в CRM
+    define('MAILCRM_SITE', 'site-pro.ru');                           // домен, как он добавлен в CRM
 }
 if (! defined('MAILCRM_KEY')) {
     define('MAILCRM_KEY', getenv('MAILCRM_KEY') ?: 'ВАШ_API_КЛЮЧ');

@@ -26,7 +26,7 @@ function validUser(array $overrides = []): array
 }
 
 test('список пользователей: роли, сайты и права из политики', function () {
-    $site = Site::factory()->create(['domain' => 'wmz.ru']);
+    $site = Site::factory()->create(['domain' => 'site-pro.ru']);
     $this->user->sites()->attach($site);
 
     $this->actingAs($this->admin)
@@ -120,7 +120,7 @@ test('создание: проверка полей', function (array $data, str
     'пароли не совпадают' => [['password_confirmation' => 'other-pass-1'], 'password'],
     'неизвестная роль' => [['role' => 'root'], 'role'],
     'несуществующий сайт' => [['site_ids' => [999]], 'site_ids.0'],
-    'сайты не массивом' => [['site_ids' => 'wmz.ru'], 'site_ids'],
+    'сайты не массивом' => [['site_ids' => 'site-pro.ru'], 'site_ids'],
 ]);
 
 test('роль нельзя задать через массовое заполнение модели', function () {

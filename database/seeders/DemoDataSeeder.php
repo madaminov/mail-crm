@@ -40,7 +40,7 @@ class DemoDataSeeder extends Seeder
         })->keyBy('domain');
 
         $elena = User::factory()->create(['name' => 'Елена Савина', 'email' => 'elena@example.com']);
-        $elena->sites()->attach([$sites['wmz.ru']->id, $sites['shop-example.ru']->id]);
+        $elena->sites()->attach([$sites['site-pro.ru']->id, $sites['shop-example.ru']->id]);
 
         $dmitry = User::factory()->create(['name' => 'Дмитрий Орлов', 'email' => 'dmitry@example.com']);
         $dmitry->sites()->attach($sites['landing-pro.ru']->id);

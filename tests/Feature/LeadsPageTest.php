@@ -10,12 +10,12 @@ beforeEach(function () {
     config(['app.display_timezone' => 'Europe/Moscow']);
     Carbon::setTestNow('2026-12-09 12:00:00'); // UTC, в Москве 15:00
 
-    $this->wmz = Site::factory()->create(['domain' => 'wmz.ru']);
+    $this->sitePro = Site::factory()->create(['domain' => 'site-pro.ru']);
     $this->shop = Site::factory()->create(['domain' => 'shop-example.ru']);
 
     $this->admin = User::factory()->admin()->create();
     $this->user = User::factory()->create();
-    $this->user->sites()->attach($this->wmz);
+    $this->user->sites()->attach($this->sitePro);
 });
 
 afterEach(fn () => Carbon::setTestNow());
@@ -33,7 +33,7 @@ test('гость отправляется на вход', function () {
 });
 
 test('администратор видит все заявки', function () {
-    Lead::factory()->count(3)->for($this->wmz)->create();
+    Lead::factory()->count(3)->for($this->sitePro)->create();
     Lead::factory()->count(2)->for($this->shop)->create();
 
     $this->actingAs($this->admin)
@@ -46,7 +46,7 @@ test('администратор видит все заявки', function () {
 });
 
 test('пользователь видит только заявки своих сайтов и только свои сайты в фильтре', function () {
-    $own = Lead::factory()->count(3)->for($this->wmz)->create();
+    $own = Lead::factory()->count(3)->for($this->sitePro)->create();
     Lead::factory()->count(2)->for($this->shop)->create();
 
     $this->actingAs($this->user)
@@ -54,7 +54,7 @@ test('пользователь видит только заявки своих �
         ->assertInertia(fn (Assert $page) => $page
             ->where('leads.total', 3)
             ->has('sites', 1)
-            ->where('sites.0.domain', 'wmz.ru')
+            ->where('sites.0.domain', 'site-pro.ru')
             ->where('leads.data', fn ($data) => collect($data)->pluck('id')->sort()->values()->all() === $own->pluck('id')->sort()->values()->all()));
 });
 
@@ -67,9 +67,9 @@ test('пользователь не может подсмотреть чужой
 });
 
 test('новые заявки сверху, по 25 на страницу', function () {
-    $old = Lead::factory()->for($this->wmz)->create(['created_at' => now()->subDays(3)]);
-    Lead::factory()->count(25)->for($this->wmz)->create(['created_at' => now()->subDay()]);
-    $newest = Lead::factory()->for($this->wmz)->create(['created_at' => now()]);
+    $old = Lead::factory()->for($this->sitePro)->create(['created_at' => now()->subDays(3)]);
+    Lead::factory()->count(25)->for($this->sitePro)->create(['created_at' => now()->subDay()]);
+    $newest = Lead::factory()->for($this->sitePro)->create(['created_at' => now()]);
 
     $this->actingAs($this->admin)
         ->get('/leads')
@@ -87,7 +87,7 @@ test('новые заявки сверху, по 25 на страницу', func
 });
 
 test('фильтр по сайту', function () {
-    Lead::factory()->count(2)->for($this->wmz)->create();
+    Lead::factory()->count(2)->for($this->sitePro)->create();
     Lead::factory()->count(3)->for($this->shop)->create();
 
     $this->actingAs($this->admin)
@@ -99,10 +99,10 @@ test('фильтр по сайту', function () {
 
 test('фильтр по периоду учитывает местное время', function () {
     // 8 декабря 22:30 UTC = 9 декабря 01:30 по Москве
-    $lateNight = Lead::factory()->for($this->wmz)->create(['created_at' => '2026-12-08 22:30:00']);
+    $lateNight = Lead::factory()->for($this->sitePro)->create(['created_at' => '2026-12-08 22:30:00']);
     // 8 декабря 20:00 UTC = 8 декабря 23:00 по Москве
-    $evening = Lead::factory()->for($this->wmz)->create(['created_at' => '2026-12-08 20:00:00']);
-    Lead::factory()->for($this->wmz)->create(['created_at' => '2026-12-01 10:00:00']);
+    $evening = Lead::factory()->for($this->sitePro)->create(['created_at' => '2026-12-08 20:00:00']);
+    Lead::factory()->for($this->sitePro)->create(['created_at' => '2026-12-01 10:00:00']);
 
     $this->actingAs($this->admin)
         ->get('/leads?from=2026-12-09&to=2026-12-09')
@@ -118,8 +118,8 @@ test('фильтр по периоду учитывает местное вре�
 });
 
 test('поиск по имени без учёта регистра, по email и по цифрам телефона', function () {
-    $ivan = Lead::factory()->for($this->wmz)->create(['name' => 'Иван Иванов', 'email' => 'ivan@mail.ru', 'phone' => '+7 (912) 345-67-89']);
-    $anna = Lead::factory()->for($this->wmz)->create(['name' => 'Анна Смирнова', 'email' => 'Anna.S@Yandex.ru', 'phone' => null]);
+    $ivan = Lead::factory()->for($this->sitePro)->create(['name' => 'Иван Иванов', 'email' => 'ivan@mail.ru', 'phone' => '+7 (912) 345-67-89']);
+    $anna = Lead::factory()->for($this->sitePro)->create(['name' => 'Анна Смирнова', 'email' => 'Anna.S@Yandex.ru', 'phone' => null]);
 
     $search = fn (string $q) => $this->actingAs($this->admin)->get('/leads?q='.urlencode($q));
 
@@ -132,13 +132,13 @@ test('поиск по имени без учёта регистра, по email 
 });
 
 test('фильтры сохраняются в query string и в ссылках пагинации', function () {
-    Lead::factory()->count(30)->for($this->wmz)->create(['name' => 'Иван']);
+    Lead::factory()->count(30)->for($this->sitePro)->create(['name' => 'Иван']);
 
     $this->actingAs($this->admin)
-        ->get('/leads?q=иван&site='.$this->wmz->id)
+        ->get('/leads?q=иван&site='.$this->sitePro->id)
         ->assertInertia(fn (Assert $page) => $page
             ->where('filters.q', 'иван')
-            ->where('leads.links.2.url', fn ($url) => str_contains($url, 'page=2') && str_contains(urldecode($url), 'q=иван') && str_contains($url, 'site='.$this->wmz->id)));
+            ->where('leads.links.2.url', fn ($url) => str_contains($url, 'page=2') && str_contains(urldecode($url), 'q=иван') && str_contains($url, 'site='.$this->sitePro->id)));
 });
 
 test('некорректные фильтры не принимаются', function () {
@@ -152,9 +152,9 @@ test('некорректные фильтры не принимаются', func
 });
 
 test('карточка заявки показывает все поля и payload', function () {
-    $lead = Lead::factory()->for($this->wmz)->create([
+    $lead = Lead::factory()->for($this->sitePro)->create([
         'name' => 'Иван Иванов',
-        'payload' => ['name' => 'Иван Иванов', 'site' => 'wmz.ru', 'utm' => ['source' => 'yandex']],
+        'payload' => ['name' => 'Иван Иванов', 'site' => 'site-pro.ru', 'utm' => ['source' => 'yandex']],
         'ip' => '185.12.64.201',
     ]);
 
@@ -166,7 +166,7 @@ test('карточка заявки показывает все поля и payl
             ->where('lead.id', $lead->id)
             ->where('lead.name', 'Иван Иванов')
             ->where('lead.ip', '185.12.64.201')
-            ->where('lead.site.domain', 'wmz.ru')
+            ->where('lead.site.domain', 'site-pro.ru')
             ->where('lead.payload.utm.source', 'yandex'));
 });
 
@@ -178,10 +178,10 @@ test('пользователь не может открыть чужую зая�
 });
 
 test('счётчик заявок за сегодня в меню учитывает доступ и местное время', function () {
-    Lead::factory()->count(2)->for($this->wmz)->create(['created_at' => now()->subHour()]);
+    Lead::factory()->count(2)->for($this->sitePro)->create(['created_at' => now()->subHour()]);
     Lead::factory()->for($this->shop)->create(['created_at' => now()->subHour()]);
     // 8 декабря 20:00 UTC = 23:00 по Москве — это «вчера»
-    Lead::factory()->for($this->wmz)->create(['created_at' => '2026-12-08 20:00:00']);
+    Lead::factory()->for($this->sitePro)->create(['created_at' => '2026-12-08 20:00:00']);
 
     $this->actingAs($this->user)->get('/leads')
         ->assertInertia(fn (Assert $page) => $page->where('leadsToday', 2));
@@ -191,7 +191,7 @@ test('счётчик заявок за сегодня в меню учитыва
 });
 
 test('карточка заявки сообщает, можно ли её удалить', function () {
-    $lead = Lead::factory()->for($this->wmz)->create();
+    $lead = Lead::factory()->for($this->sitePro)->create();
 
     $this->actingAs($this->admin)->get("/leads/{$lead->id}")
         ->assertInertia(fn (Assert $page) => $page->where('lead.can.delete', true));
@@ -201,26 +201,26 @@ test('карточка заявки сообщает, можно ли её уд�
 });
 
 test('администратор удаляет заявку и возвращается в список с теми же фильтрами', function () {
-    $lead = Lead::factory()->for($this->wmz)->create();
+    $lead = Lead::factory()->for($this->sitePro)->create();
 
     $this->actingAs($this->admin)
         ->delete("/leads/{$lead->id}", [
             'q' => 'иван',
-            'site' => $this->wmz->id,
+            'site' => $this->sitePro->id,
             'from' => '2026-12-01',
             'page' => '2',
             'evil' => 'https://example.com',
             'to' => ['array'],
         ])
-        ->assertRedirect(route('leads.index', ['q' => 'иван', 'site' => $this->wmz->id, 'from' => '2026-12-01', 'page' => '2']))
+        ->assertRedirect(route('leads.index', ['q' => 'иван', 'site' => $this->sitePro->id, 'from' => '2026-12-01', 'page' => '2']))
         ->assertSessionHas('success', "Заявка №{$lead->id} удалена.");
 
     expect(Lead::find($lead->id))->toBeNull()
-        ->and($this->wmz->fresh())->not->toBeNull();
+        ->and($this->sitePro->fresh())->not->toBeNull();
 });
 
 test('пользователь не может удалить заявку, даже своего сайта', function () {
-    $own = Lead::factory()->for($this->wmz)->create();
+    $own = Lead::factory()->for($this->sitePro)->create();
     $other = Lead::factory()->for($this->shop)->create();
 
     $this->actingAs($this->user)->delete("/leads/{$own->id}")->assertForbidden();
@@ -230,7 +230,7 @@ test('пользователь не может удалить заявку, да
 });
 
 test('гость не может удалить заявку', function () {
-    $lead = Lead::factory()->for($this->wmz)->create();
+    $lead = Lead::factory()->for($this->sitePro)->create();
 
     $this->delete("/leads/{$lead->id}")->assertRedirect('/login');
 
@@ -238,9 +238,9 @@ test('гость не может удалить заявку', function () {
 });
 
 test('страница за концом списка ведёт на последнюю', function () {
-    Lead::factory()->count(26)->for($this->wmz)->create();
+    Lead::factory()->count(26)->for($this->sitePro)->create();
 
     $this->actingAs($this->admin)
-        ->get('/leads?site='.$this->wmz->id.'&page=5')
-        ->assertRedirect(route('leads.index', ['site' => $this->wmz->id, 'page' => 2]));
+        ->get('/leads?site='.$this->sitePro->id.'&page=5')
+        ->assertRedirect(route('leads.index', ['site' => $this->sitePro->id, 'page' => 2]));
 });

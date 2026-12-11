@@ -12,7 +12,7 @@ beforeEach(function () {
     config(['app.display_timezone' => 'Europe/Moscow']);
 
     $this->admin = User::factory()->admin()->create(['name' => 'Алексей Ким']);
-    $this->wmz = Site::factory()->create(['domain' => 'wmz.ru']);
+    $this->sitePro = Site::factory()->create(['domain' => 'site-pro.ru']);
     $this->shop = Site::factory()->create(['domain' => 'shop-example.ru']);
 });
 
@@ -28,9 +28,9 @@ test('гость отправляется на вход', function () {
 });
 
 test('счётчики за сегодня, 7 и 30 дней считаются по московскому времени', function () {
-    leadAt($this->wmz, '2026-12-09 11:00:00');   // сегодня, 14:00 МСК
-    leadAt($this->wmz, '2026-12-08 21:30:00');   // сегодня, 00:30 МСК
-    leadAt($this->wmz, '2026-12-08 20:30:00');   // вчера, 23:30 МСК
+    leadAt($this->sitePro, '2026-12-09 11:00:00');   // сегодня, 14:00 МСК
+    leadAt($this->sitePro, '2026-12-08 21:30:00');   // сегодня, 00:30 МСК
+    leadAt($this->sitePro, '2026-12-08 20:30:00');   // вчера, 23:30 МСК
     leadAt($this->shop, '2026-12-03 10:00:00');  // 6 дней назад — ещё в неделе
     leadAt($this->shop, '2026-12-02 10:00:00');  // 7 дней назад — уже нет
     leadAt($this->shop, '2026-11-10 10:00:00');  // 29 дней назад — в 30 днях
@@ -54,8 +54,8 @@ test('счётчики за сегодня, 7 и 30 дней считаются 
 test('разбивка по сайтам: самые активные сверху, отключённые без заявок скрыты', function () {
     leadAt($this->shop, '2026-12-09 10:00:00');
     leadAt($this->shop, '2026-12-01 10:00:00');
-    leadAt($this->wmz, '2026-12-05 10:00:00');
-    leadAt($this->wmz, '2026-10-01 10:00:00'); // старше 30 дней
+    leadAt($this->sitePro, '2026-12-05 10:00:00');
+    leadAt($this->sitePro, '2026-10-01 10:00:00'); // старше 30 дней
     Site::factory()->create(['domain' => 'quiet.ru']);
     Site::factory()->inactive()->create(['domain' => 'old-promo.ru']);
     $offWithLeads = Site::factory()->inactive()->create(['domain' => 'paused.ru']);
@@ -69,7 +69,7 @@ test('разбивка по сайтам: самые активные сверх
             ->where('stats.sites.0.count', 2)
             ->where('stats.sites.1.domain', 'paused.ru')
             ->where('stats.sites.1.is_active', false)
-            ->where('stats.sites.2.domain', 'wmz.ru')
+            ->where('stats.sites.2.domain', 'site-pro.ru')
             ->where('stats.sites.2.count', 1)
             ->where('stats.sites.3.domain', 'quiet.ru')
             ->where('stats.sites.3.count', 0)
@@ -78,9 +78,9 @@ test('разбивка по сайтам: самые активные сверх
 
 test('пользователь видит статистику только своих сайтов', function () {
     $user = User::factory()->create();
-    $user->sites()->attach($this->wmz);
+    $user->sites()->attach($this->sitePro);
 
-    leadAt($this->wmz, '2026-12-09 10:00:00');
+    leadAt($this->sitePro, '2026-12-09 10:00:00');
     leadAt($this->shop, '2026-12-09 10:00:00');
     leadAt($this->shop, '2026-12-07 10:00:00');
 
@@ -91,12 +91,12 @@ test('пользователь видит статистику только св
             ->where('stats.week', 1)
             ->where('stats.month', 1)
             ->has('stats.sites', 1)
-            ->where('stats.sites.0.domain', 'wmz.ru')
+            ->where('stats.sites.0.domain', 'site-pro.ru')
             ->where('canManageSites', false));
 });
 
 test('пользователь без доступа к сайтам видит нули', function () {
-    leadAt($this->wmz, '2026-12-09 10:00:00');
+    leadAt($this->sitePro, '2026-12-09 10:00:00');
 
     $this->actingAs(User::factory()->create())
         ->get('/dashboard')

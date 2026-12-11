@@ -22,7 +22,7 @@ class StoreSiteRequest extends FormRequest
     }
 
     /**
-     * Домен приводим к виду «wmz.ru» до проверки уникальности.
+     * Домен приводим к виду «site-pro.ru» до проверки уникальности.
      */
     protected function prepareForValidation(): void
     {
@@ -68,7 +68,7 @@ class StoreSiteRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'domain.regex' => 'Укажите домен, например wmz.ru.',
+            'domain.regex' => 'Укажите домен, например site-pro.ru.',
             'domain.unique' => 'Сайт с таким доменом уже подключён.',
             'color.in' => 'Выберите цвет из палитры.',
         ];

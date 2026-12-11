@@ -17,7 +17,7 @@ function validSite(array $overrides = []): array
 {
     return array_merge([
         'name' => 'Основной сайт',
-        'domain' => 'wmz.ru',
+        'domain' => 'site-pro.ru',
         'color' => '#0F766E',
     ], $overrides);
 }
@@ -26,7 +26,7 @@ test('список сайтов: статистика за 30 дней и пос
     Carbon::setTestNow('2026-12-09 12:00:00');
     config(['app.display_timezone' => 'Europe/Moscow']);
 
-    $site = Site::factory()->create(['domain' => 'wmz.ru']);
+    $site = Site::factory()->create(['domain' => 'site-pro.ru']);
     Lead::factory()->count(3)->for($site)->create(['created_at' => now()->subDays(5)]);
     Lead::factory()->for($site)->create(['created_at' => now()->subDays(40)]);
     $last = Lead::factory()->for($site)->create(['created_at' => now()->subHour()]);
@@ -38,7 +38,7 @@ test('список сайтов: статистика за 30 дней и пос
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Sites/Index')
             ->has('sites', 2)
-            ->where('sites.1.domain', 'wmz.ru')
+            ->where('sites.1.domain', 'site-pro.ru')
             ->where('sites.1.leads_30d', 4)
             ->where('sites.1.last_lead_at', $last->created_at->toIso8601String())
             ->where('sites.0.is_active', false)
@@ -75,17 +75,17 @@ test('форма создания предлагает свободный цве
 
 test('создание сайта: домен нормализуется, ключ показывается один раз и работает', function () {
     $response = $this->actingAs($this->admin)
-        ->post('/admin/sites', validSite(['domain' => 'https://www.WMZ.ru/']));
+        ->post('/admin/sites', validSite(['domain' => 'https://www.Site-Pro.ru/']));
 
     $site = Site::sole();
     $flash = session('apiKey');
 
     $response->assertRedirect('/admin/sites')->assertSessionHas('success');
 
-    expect($site->domain)->toBe('wmz.ru')
+    expect($site->domain)->toBe('site-pro.ru')
         ->and($site->is_active)->toBeTrue()
         ->and($site->color)->toBe('#0F766E')
-        ->and($flash['domain'])->toBe('wmz.ru')
+        ->and($flash['domain'])->toBe('site-pro.ru')
         ->and($flash['key'])->toHaveLength(40)
         ->and($site->api_key_hash)->not->toBe($flash['key'])
         ->and($this->keys->check($site, $flash['key']))->toBeTrue();
@@ -99,7 +99,7 @@ test('ключ нового сайта сразу принимает заявк�
     $this->actingAs($this->admin)->post('/admin/sites', validSite());
     $key = session('apiKey')['key'];
 
-    $this->postJson('/api/leads', ['site' => 'wmz.ru', 'email' => 'a@b.ru'], ['X-Api-Key' => $key])
+    $this->postJson('/api/leads', ['site' => 'site-pro.ru', 'email' => 'a@b.ru'], ['X-Api-Key' => $key])
         ->assertCreated();
 });
 
@@ -130,17 +130,17 @@ test('кириллический домен принимается', function ()
 });
 
 test('редактирование сайта и отключение', function () {
-    $site = Site::factory()->withApiKey('site-key')->create(['domain' => 'wmz.ru']);
+    $site = Site::factory()->withApiKey('site-key')->create(['domain' => 'site-pro.ru']);
 
     $this->actingAs($this->admin)
         ->get("/admin/sites/{$site->id}/edit")
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Sites/Edit')
-            ->where('site.domain', 'wmz.ru')
+            ->where('site.domain', 'site-pro.ru')
             ->missing('site.api_key_hash'));
 
     $this->actingAs($this->admin)
-        ->put("/admin/sites/{$site->id}", validSite(['name' => 'Новое имя', 'domain' => 'wmz.ru', 'color' => '#BE185D', 'is_active' => false]))
+        ->put("/admin/sites/{$site->id}", validSite(['name' => 'Новое имя', 'domain' => 'site-pro.ru', 'color' => '#BE185D', 'is_active' => false]))
         ->assertRedirect('/admin/sites')
         ->assertSessionHasNoErrors();
 
@@ -151,16 +151,16 @@ test('редактирование сайта и отключение', function
         ->and($site->is_active)->toBeFalse();
 
     // Отключённый сайт больше не принимает заявки
-    $this->postJson('/api/leads', ['site' => 'wmz.ru', 'email' => 'a@b.ru'], ['X-Api-Key' => 'site-key'])
+    $this->postJson('/api/leads', ['site' => 'site-pro.ru', 'email' => 'a@b.ru'], ['X-Api-Key' => 'site-key'])
         ->assertUnauthorized();
 });
 
 test('при редактировании свой домен не считается занятым, чужой — считается', function () {
-    $site = Site::factory()->create(['domain' => 'wmz.ru']);
+    $site = Site::factory()->create(['domain' => 'site-pro.ru']);
     Site::factory()->create(['domain' => 'other.ru']);
 
     $this->actingAs($this->admin)
-        ->put("/admin/sites/{$site->id}", validSite(['domain' => 'www.wmz.ru']))
+        ->put("/admin/sites/{$site->id}", validSite(['domain' => 'www.site-pro.ru']))
         ->assertSessionHasNoErrors();
 
     $this->actingAs($this->admin)
@@ -169,12 +169,12 @@ test('при редактировании свой домен не считае�
 });
 
 test('перевыпуск ключа: новый показывается один раз, старый перестаёт работать', function () {
-    $site = Site::factory()->withApiKey('old-key')->create(['domain' => 'wmz.ru']);
+    $site = Site::factory()->withApiKey('old-key')->create(['domain' => 'site-pro.ru']);
 
     $this->actingAs($this->admin)
         ->post("/admin/sites/{$site->id}/regenerate-key")
         ->assertRedirect('/admin/sites')
-        ->assertSessionHas('apiKey.domain', 'wmz.ru');
+        ->assertSessionHas('apiKey.domain', 'site-pro.ru');
 
     $newKey = session('apiKey')['key'];
     $site->refresh();
@@ -183,8 +183,8 @@ test('перевыпуск ключа: новый показывается од�
         ->and($this->keys->check($site, 'old-key'))->toBeFalse()
         ->and($this->keys->check($site, $newKey))->toBeTrue();
 
-    $this->postJson('/api/leads', ['site' => 'wmz.ru', 'email' => 'a@b.ru'], ['X-Api-Key' => 'old-key'])->assertUnauthorized();
-    $this->postJson('/api/leads', ['site' => 'wmz.ru', 'email' => 'a@b.ru'], ['X-Api-Key' => $newKey])->assertCreated();
+    $this->postJson('/api/leads', ['site' => 'site-pro.ru', 'email' => 'a@b.ru'], ['X-Api-Key' => 'old-key'])->assertUnauthorized();
+    $this->postJson('/api/leads', ['site' => 'site-pro.ru', 'email' => 'a@b.ru'], ['X-Api-Key' => $newKey])->assertCreated();
 });
 
 test('удаление сайта удаляет его заявки и доступы', function () {
