@@ -30,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
         // Схему берём из APP_URL, а не из X-Forwarded-*: доверие прокси позволило бы подделывать IP в лимитах.
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
+            // Пагинатор и redirect()->back() берут адрес из самого запроса, а не из генератора URL
+            $this->app['request']->server->set('HTTPS', 'on');
         }
 
         // API приёма заявок: 60 запросов в минуту на пару «сайт + IP»
