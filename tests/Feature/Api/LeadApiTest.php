@@ -165,15 +165,13 @@ test('лимит по IP не обходится сменой домена в з
     sendLead(lead())->assertTooManyRequests();
 });
 
-test('CORS: preflight из браузера разрешён', function () {
+test('CORS выключен: из браузера API недоступен', function () {
     $this->call('OPTIONS', '/api/leads', server: [
         'HTTP_ORIGIN' => 'https://site-pro.ru',
         'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
         'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'content-type,x-api-key',
     ])
-        ->assertNoContent()
-        ->assertHeader('Access-Control-Allow-Origin', '*')
-        ->assertHeader('Access-Control-Allow-Methods');
+        ->assertHeaderMissing('Access-Control-Allow-Origin');
 });
 
 test('GET на /api/leads не принимается', function () {
