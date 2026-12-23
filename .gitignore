@@ -22,3 +22,7 @@ yarn-error.log
 /.vscode/*
 !/.vscode/extensions.json
 /.zed
+/exemp_for_modx.php
+/mailcrm-for-wp.php
+/send-msshop-*.php
+/*.zip
