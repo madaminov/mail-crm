@@ -34,17 +34,21 @@ class AppServiceProvider extends ServiceProvider
             $this->app['request']->server->set('HTTPS', 'on');
         }
 
-        // API приёма заявок: 60 запросов в минуту на пару «сайт + IP»
+        // API приёма заявок: 60 запросов в минуту на пару «сайт + IP» и 120 на IP.
+        // Лимит по IP не даёт обойти первый, меняя поле site: каждый запрос стоит проверки bcrypt.
         RateLimiter::for('leads', function (Request $request) {
             $site = $request->input('site');
             $site = is_string($site) ? DomainNormalizer::normalize($site) : '';
 
-            return Limit::perMinute(60)
-                ->by($site.'|'.$request->ip())
-                ->response(fn (Request $request, array $headers) => response()->json([
-                    'status' => 'error',
-                    'message' => 'Слишком много запросов. Попробуйте позже.',
-                ], 429, $headers));
+            $tooMany = fn (Request $request, array $headers) => response()->json([
+                'status' => 'error',
+                'message' => 'Слишком много запросов. Попробуйте позже.',
+            ], 429, $headers);
+
+            return [
+                Limit::perMinute(60)->by('site:'.$site.'|'.$request->ip())->response($tooMany),
+                Limit::perMinute(120)->by('ip:'.$request->ip())->response($tooMany),
+            ];
         });
     }
 }

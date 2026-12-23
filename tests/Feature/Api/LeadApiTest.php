@@ -154,6 +154,16 @@ test('лимит работает и при переборе ключей', func
     sendLead(lead(), 'guess-final')->assertTooManyRequests();
 });
 
+test('лимит по IP не обходится сменой домена в запросе', function () {
+    for ($i = 1; $i <= 120; $i++) {
+        sendLead(lead(['site' => "x{$i}.ru"]), 'guess')->assertUnauthorized();
+    }
+
+    sendLead(lead(['site' => 'x121.ru']), 'guess')->assertTooManyRequests();
+    // Лимит общий для IP: настоящий сайт с этого адреса тоже ждёт
+    sendLead(lead())->assertTooManyRequests();
+});
+
 test('CORS: preflight из браузера разрешён', function () {
     $this->call('OPTIONS', '/api/leads', server: [
         'HTTP_ORIGIN' => 'https://site-pro.ru',
