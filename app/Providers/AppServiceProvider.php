@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Для всех новых паролей: создание пользователя, смена и сброс пароля
+        Password::defaults(fn () => Password::min(10));
+
         // На хостинге HTTPS часто снимает прокси до PHP, и ссылки на CSS/JS выходят с http://.
         // Схему берём из APP_URL, а не из X-Forwarded-*: доверие прокси позволило бы подделывать IP в лимитах.
         if (str_starts_with((string) config('app.url'), 'https://')) {

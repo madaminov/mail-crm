@@ -60,7 +60,7 @@ withDefaults(
                     aria-describedby="user-password-hint"
                 />
                 <p id="user-password-hint" class="text-muted text-[13px]">
-                    {{ creating ? 'Не короче 8 символов. Передайте его пользователю.' : 'Оставьте пустым, чтобы не менять.' }}
+                    {{ creating ? 'Не короче 10 символов. Передайте его пользователю.' : 'Оставьте пустым, чтобы не менять.' }}
                 </p>
                 <InputError :message="form.errors.password" />
             </div>
