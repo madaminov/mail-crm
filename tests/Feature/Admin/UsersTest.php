@@ -269,3 +269,38 @@ test('страница редактирования отдаёт права и �
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Admin/Users/Create')->has('sites', 1));
 });
+
+// Гонка: два администратора одновременно понижают или удаляют друг друга. Встречный запрос
+// имитируем записью в базу сразу после сохранения — проверка в FormRequest её уже не видит.
+function demoteConcurrently(User $actor, User $target, string $event): void
+{
+    User::{$event}(function (User $saved) use ($actor, $target) {
+        if ($saved->is($target)) {
+            DB::table('users')->where('id', $actor->id)->update(['role' => 'user']);
+        }
+    });
+}
+
+test('гонка понижения: последний администратор не пропадает', function () {
+    $other = User::factory()->admin()->create();
+    demoteConcurrently($this->admin, $other, 'saved');
+
+    $this->actingAs($this->admin)
+        ->put("/admin/users/{$other->id}", validUser(['email' => $other->email, 'password' => '', 'password_confirmation' => '', 'role' => 'user']))
+        ->assertSessionHasErrors(['role' => 'Должен остаться хотя бы один администратор.']);
+
+    expect($other->fresh()->isAdmin())->toBeTrue()
+        ->and($this->admin->fresh()->isAdmin())->toBeTrue();
+});
+
+test('гонка удаления: последний администратор не пропадает', function () {
+    $other = User::factory()->admin()->create();
+    demoteConcurrently($this->admin, $other, 'deleted');
+
+    $this->actingAs($this->admin)
+        ->delete("/admin/users/{$other->id}")
+        ->assertSessionHas('error', 'Должен остаться хотя бы один администратор.');
+
+    expect($other->fresh())->not->toBeNull()
+        ->and($this->admin->fresh()->isAdmin())->toBeTrue();
+});

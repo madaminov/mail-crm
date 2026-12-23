@@ -11,7 +11,9 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -53,9 +55,12 @@ class UserController extends Controller
     {
         $user = new User($request->safe()->only(['name', 'email', 'password']));
         $user->role = $request->enum('role', UserRole::class);
-        $user->save();
 
-        $user->sites()->sync($request->validated('site_ids'));
+        DB::transaction(function () use ($request, $user) {
+            $user->save();
+            $user->sites()->sync($request->validated('site_ids'));
+            $this->ensureAdminRemains('role');
+        });
 
         return to_route('admin.users.index', ['user' => $user->id])
             ->with('success', "Пользователь {$user->name} добавлен.");
@@ -80,12 +85,28 @@ class UserController extends Controller
         }
 
         $user->role = $request->enum('role', UserRole::class);
-        $user->save();
 
-        $user->sites()->sync($request->validated('site_ids'));
+        DB::transaction(function () use ($request, $user) {
+            $user->save();
+            $user->sites()->sync($request->validated('site_ids'));
+            $this->ensureAdminRemains('role');
+        });
 
         return to_route('admin.users.index', ['user' => $user->id])
             ->with('success', "Изменения для {$user->name} сохранены.");
+    }
+
+    /**
+     * Проверка после записи, внутри транзакции: два администратора, одновременно
+     * понижающие или удаляющие друг друга, иначе оба прошли бы проверку в запросе.
+     */
+    private function ensureAdminRemains(string $field): void
+    {
+        if (! User::query()->where('role', UserRole::Admin)->exists()) {
+            throw ValidationException::withMessages([
+                $field => 'Должен остаться хотя бы один администратор.',
+            ]);
+        }
     }
 
     /**
@@ -95,7 +116,15 @@ class UserController extends Controller
     {
         Gate::authorize('delete', $user);
 
-        $user->delete();
+        try {
+            DB::transaction(function () use ($user) {
+                $user->delete();
+                $this->ensureAdminRemains('user');
+            });
+        } catch (ValidationException $e) {
+            // Диалог удаления не показывает ошибки полей — сообщаем всплывающим уведомлением
+            return back()->with('error', $e->validator->errors()->first());
+        }
 
         return to_route('admin.users.index')->with('success', "Пользователь {$user->name} удалён.");
     }
