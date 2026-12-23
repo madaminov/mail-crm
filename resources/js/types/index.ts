@@ -123,6 +123,8 @@ export interface UserRow {
     site_ids: number[];
     /** Это текущий администратор */
     is_self: boolean;
+    /** Время последнего входа, null — ещё не входил */
+    last_login_at: string | null;
     /** Права из UserPolicy — интерфейс не проверяет роль сам */
     can: { delete: boolean; changeRole: boolean };
 }

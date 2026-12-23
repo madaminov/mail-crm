@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Database\SQLiteConnector;
 use App\Support\DomainNormalizer;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Login срабатывает и при входе по паролю, и при входе по cookie «Запомнить меня»
+        Event::listen(Login::class, fn (Login $event) => $event->user->forceFill(['last_login_at' => now()])->saveQuietly());
+
         // Для всех новых паролей: создание пользователя, смена и сброс пароля
         Password::defaults(fn () => Password::min(10));
 

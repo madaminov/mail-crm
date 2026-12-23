@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { SiteChip } from '@/components/ui/site-chip';
+import { useDateFormat } from '@/composables/useDateFormat';
 import UserPanel from '@/components/users/UserPanel.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,8 @@ const sitesById = computed(() => new Map(props.sites.map((site) => [site.id, sit
 
 const userSites = (user: UserRow) => user.site_ids.map((id) => sitesById.value.get(id)).filter((site): site is SiteOption => site !== undefined);
 
+const { short, dateTime } = useDateFormat();
+
 const panel = ref<HTMLElement | null>(null);
 
 async function pick(user: UserRow) {
@@ -46,7 +49,7 @@ async function pick(user: UserRow) {
     }
 }
 
-const columns = 'nav:grid-cols-[minmax(0,2fr)_130px_minmax(0,2fr)] grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2';
+const columns = 'nav:grid-cols-[minmax(0,2fr)_130px_minmax(0,2fr)_150px] grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2';
 </script>
 
 <template>
@@ -66,7 +69,7 @@ const columns = 'nav:grid-cols-[minmax(0,2fr)_130px_minmax(0,2fr)] grid grid-col
                     :class="cn(columns, 'bg-surface-soft nav:grid text-muted hidden px-5 py-3.5 text-xs font-semibold tracking-[0.04em] uppercase')"
                     aria-hidden="true"
                 >
-                    <span>Пользователь</span><span>Роль</span><span>Доступ к сайтам</span>
+                    <span>Пользователь</span><span>Роль</span><span>Доступ к сайтам</span><span>Последний вход</span>
                 </div>
 
                 <ul>
@@ -110,6 +113,13 @@ const columns = 'nav:grid-cols-[minmax(0,2fr)_130px_minmax(0,2fr)] grid grid-col
                                         variant="plain"
                                     />
                                 </template>
+                            </span>
+                            <span class="nav:col-span-1 col-span-2 text-[13px] text-[#33334A]">
+                                <span class="nav:hidden text-muted">Последний вход: </span>
+                                <time v-if="user.last_login_at" :datetime="user.last_login_at" :title="dateTime(user.last_login_at)">{{
+                                    short(user.last_login_at)
+                                }}</time>
+                                <span v-else class="text-muted">не входил</span>
                             </span>
                         </button>
                     </li>

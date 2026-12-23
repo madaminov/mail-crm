@@ -142,6 +142,7 @@ class UserController extends Controller
             'role_label' => $user->role->label(),
             'site_ids' => $user->sites->pluck('id')->sort()->values()->all(),
             'is_self' => $user->is($actor),
+            'last_login_at' => $user->last_login_at?->toIso8601String(),
             'can' => [
                 'delete' => $actor->can('delete', $user),
                 'changeRole' => $actor->can('changeRole', $user),
