@@ -69,3 +69,37 @@ test('the session that changed the password stays logged in', function () {
     $this->get('/dashboard')->assertOk();
     $this->assertAuthenticatedAs($user);
 });
+
+test('new password must be at least 10 characters', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from('/settings/password')
+        ->put('/settings/password', [
+            'current_password' => 'password',
+            'password' => 'nine-char',
+            'password_confirmation' => 'nine-char',
+        ])
+        ->assertSessionHasErrors('password');
+
+    expect(Hash::check('password', $user->refresh()->password))->toBeTrue();
+});
+
+test('current password guessing is rate limited', function () {
+    $user = User::factory()->create();
+    $attempt = fn () => $this->actingAs($user)->from('/settings/password')->put('/settings/password', [
+        'current_password' => 'wrong-password',
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+    ]);
+
+    for ($i = 0; $i < 6; $i++) {
+        $attempt()->assertSessionHasErrors('current_password');
+    }
+
+    $attempt()->assertTooManyRequests();
+});
+
+test('password confirmation page is removed', function () {
+    $this->actingAs(User::factory()->create())->get('/confirm-password')->assertNotFound();
+});
