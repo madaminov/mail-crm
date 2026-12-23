@@ -2,6 +2,7 @@
 
 use App\Models\Lead;
 use App\Models\Site;
+use App\Providers\AppServiceProvider;
 use Illuminate\Support\Facades\RateLimiter;
 
 const API_KEY = 'secret-key-for-site-pro-ru-0000000000000';
@@ -177,4 +178,33 @@ test('CORS: preflight из браузера разрешён', function () {
 
 test('GET на /api/leads не принимается', function () {
     $this->getJson('/api/leads')->assertMethodNotAllowed();
+});
+
+test('X-Forwarded-For учитывается только от прокси из TRUSTED_PROXIES', function () {
+    $forwarded = ['X-Forwarded-For' => '203.0.113.7'];
+
+    // По умолчанию заголовку не верим — иначе клиент подделал бы свой IP
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1']);
+    sendLead(lead(), headers: $forwarded)->assertCreated();
+    expect(Lead::latest('id')->first()->ip)->toBe('10.0.0.1');
+
+    config(['app.trusted_proxies' => '10.0.0.1, 10.0.0.2']);
+    (new AppServiceProvider(app()))->boot();
+
+    sendLead(lead(), headers: $forwarded)->assertCreated();
+    expect(Lead::latest('id')->first()->ip)->toBe('203.0.113.7');
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9']);
+    sendLead(lead(), headers: $forwarded)->assertCreated();
+    expect(Lead::latest('id')->first()->ip)->toBe('10.0.0.9');
+});
+
+test('слишком большая заявка отклоняется', function () {
+    sendLead(lead(['message' => str_repeat('a', 70000)]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('payload');
+
+    expect(Lead::count())->toBe(0);
+
+    sendLead(lead(['message' => str_repeat('a', 60000)]))->assertCreated();
 });

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Database\SQLiteConnector;
 use App\Support\DomainNormalizer;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -32,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
             // Пагинатор и redirect()->back() берут адрес из самого запроса, а не из генератора URL
             $this->app['request']->server->set('HTTPS', 'on');
+        }
+
+        if ($proxies = config('app.trusted_proxies')) {
+            TrustProxies::at(array_map('trim', explode(',', $proxies)));
         }
 
         // API приёма заявок: 60 запросов в минуту на пару «сайт + IP» и 120 на IP.
